@@ -19,13 +19,19 @@ func GetOrDefault[K comparable, V any](m map[K]V, key K, def V) V {
 	return def
 }
 
-func FindIndex[T comparable](slice []T, target T) int {
+// FindIndex returns the index of the first occurrence of target in slice,
+// or -1 and false if target is not present.
+//
+// Returning (int, bool) instead of a bare int with a -1 sentinel is the
+// idiomatic Go style: it forces callers to acknowledge the not-found case
+// and prevents bugs like slice[FindIndex(...)] panicking with index -1.
+func FindIndex[T comparable](slice []T, target T) (int, bool) {
 	for i, v := range slice {
 		if v == target {
-			return i
+			return i, true
 		}
 	}
-	return -1
+	return -1, false
 }
 
 // ---------------------------------------------------------------------------
@@ -112,14 +118,16 @@ func Run() {
 	fmt.Println("GetOrDefault(m, \"a\", 0):", GetOrDefault(m, "a", 0))   // 1
 	fmt.Println("GetOrDefault(m, \"z\", 42):", GetOrDefault(m, "z", 42)) // 42 (default/zero)
 
-	idx := FindIndex([]string{"a", "b", "c"}, "b")
-	fmt.Println("FindIndex of \"b\":", idx)
+	idx, ok := FindIndex([]string{"a", "b", "c"}, "b")
+	fmt.Println("FindIndex of \"b\":", idx, "found:", ok)
+
+	_, ok = FindIndex([]string{"a", "b", "c"}, "z")
+	fmt.Println("FindIndex of \"z\": not found -> ok:", ok)
 
 	fmt.Println("\n--- Interface vs Generic ---")
 	// Interface: polymorphic behavior (method dispatch).
 	var r Reader = readerFunc(func(p []byte) (int, error) {
-		copy(p, "hello")
-		return 5, nil
+		return copy(p, "hello"), nil
 	})
 	fmt.Println("ReadAll:", string(ReadAll(r, 10)))
 

@@ -1,5 +1,5 @@
 // Phase 7: Generic Concurrency Helpers
-// Merge (fan-in) and FanOut (round-robin distribution) for channels of any type.
+// Merge (fan-in: many inputs → one channel) and FanOut (fan-out: one input → many workers).
 
 package phase7
 
@@ -10,6 +10,10 @@ import (
 
 // ---------------------------------------------------------------------------
 // Merge: fan-in multiple channels of type T into one
+//
+// Fan-in: many input channels are multiplexed into a single output channel.
+// Every value from every input is forwarded to out; out is closed once all
+// inputs are exhausted.
 // ---------------------------------------------------------------------------
 
 // Merge reads from all input channels and forwards every value to the returned
@@ -38,6 +42,9 @@ func Merge[T any](channels ...chan T) chan T {
 
 // ---------------------------------------------------------------------------
 // FanOut: distribute values from one input channel across N workers
+//
+// Fan-out: values from a single input channel are distributed round-robin
+// across multiple worker goroutines, each with its own input channel.
 // ---------------------------------------------------------------------------
 
 // Worker represents a single concurrent worker with its own input channel.
@@ -99,15 +106,19 @@ func Run() {
 	fmt.Print("\n\033[1;36m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 7: Generic Concurrency Helpers                                 │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
 
 	fmt.Println("\n--- Merge (fan-in) ---")
-	ch1 := make(chan int, 3)
-	ch2 := make(chan int, 3)
+	ch1 := make(chan int, 5)
 	ch1 <- 1
 	ch1 <- 3
 	ch1 <- 5
+	ch1 <- 7
+	ch1 <- 9
 	close(ch1)
+	ch2 := make(chan int, 5)
+	ch2 <- 0
 	ch2 <- 2
 	ch2 <- 4
 	ch2 <- 6
+	ch2 <- 8
 	close(ch2)
 
 	merged := Merge(ch1, ch2)
@@ -117,7 +128,7 @@ func Run() {
 
 	fmt.Println("\n--- FanOut (round-robin distribution) ---")
 	input := make(chan int, 10)
-	for i := 1; i <= 10; i++ {
+	for i := range 10 {
 		input <- i
 	}
 	close(input)
@@ -138,12 +149,12 @@ func Exercises() {
 	fmt.Print("\n\033[1;33m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 7 Exercises                                                    │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
 
 	fmt.Println("\n--- Merge with three channels ---")
-	chA := make(chan int, 2)
-	chB := make(chan int, 2)
-	chC := make(chan int, 2)
-	chA <- 10
-	chB <- 20
-	chC <- 30
+	chA := make(chan int, 1)
+	chB := make(chan int, 1)
+	chC := make(chan int, 1)
+	chA <- 1
+	chB <- 2
+	chC <- 3
 	close(chA)
 	close(chB)
 	close(chC)

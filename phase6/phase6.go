@@ -38,6 +38,15 @@ func Reduce[T, U any](ts []T, zero U, f func(U, T) U) U {
 	return acc
 }
 
+// ReduceZero folds []T into a single value U, starting from U's zero value.
+// Useful when the caller doesn't need to supply a custom starting value.
+// Note: the zero value is not always the right identity (e.g. use 1, not 0,
+// for multiplication), so Reduce with an explicit zero is safer in those cases.
+func ReduceZero[T, U any](ts []T, f func(U, T) U) U {
+	var zero U
+	return Reduce(ts, zero, f)
+}
+
 // ---------------------------------------------------------------------------
 // Result[T, E]: a value-or-error wrapper (algebraic data type)
 // ---------------------------------------------------------------------------
@@ -80,9 +89,9 @@ func (r Result[T, E]) UnwrapOr(def T) T {
 
 // ---------------------------------------------------------------------------
 // NOTE: Go does NOT allow methods to introduce their own type parameters,
-// even on generic structs. So this is INVALID:
+//       even on generic structs. So this is INVALID:
 //
-//   func (r Result[T, E]) Map[U any](f func(T) U) Result[U, E]  // compile error
+//   func (r Result[T, E]) Map[U any](f func(T) U) Result[U, E]  // ⚠️ COMPILE ERROR: U not allowed
 //
 // Type parameters must live on the function/type itself, not the method.
 // Instead, use standalone generic functions:
@@ -90,21 +99,15 @@ func (r Result[T, E]) UnwrapOr(def T) T {
 // MapResult applies f to the value inside a Result, preserving the error.
 func MapResult[T, U, E any](r Result[T, E], f func(T) U) Result[U, E] {
 	if !r.ok {
-		// E and U appear only in return type; Go cannot infer them,
-		// so explicit type arguments are required.
-		return Err[U, E](r.err)
+		return Err[U](r.err)
 	}
-	// E and U appear only in return type; Go cannot infer them,
-	// so explicit type arguments are required.
 	return Ok[U, E](f(r.value))
 }
 
 // AndThenResult chains a fallible operation on top of a Result.
 func AndThenResult[T, U, E any](r Result[T, E], f func(T) Result[U, E]) Result[U, E] {
 	if !r.ok {
-		// E and U appear only in return type; Go cannot infer them,
-		// so explicit type arguments are required.
-		return Err[U, E](r.err)
+		return Err[U](r.err)
 	}
 	return f(r.value)
 }
@@ -133,17 +136,21 @@ func Run() {
 	})
 	fmt.Println("Reduce concat:", concat)
 
+	sumZero := ReduceZero(nums, func(acc int, n int) int { return acc + n })
+	fmt.Println("ReduceZero sum:", sumZero)
+
+	concatZero := ReduceZero([]string{"a", "b", "c"}, func(acc string, s string) string {
+		return acc + s
+	})
+	fmt.Println("ReduceZero concat:", concatZero)
+
 	fmt.Println("\n--- Result[T, E] ---")
 
 	divide := func(a, b float64) Result[float64, string] {
 		if b == 0 {
-			// Type args appear only in return type; Go cannot infer them,
-		// so explicit type arguments are required.
-		return Err[float64, string]("division by zero")
-	}
-	// Type args appear only in return type; Go cannot infer them,
-	// so explicit type arguments are required.
-	return Ok[float64, string](a / b)
+			return Err[float64]("division by zero")
+		}
+		return Ok[float64, string](a / b)
 	}
 
 	r1 := divide(10, 2)
@@ -155,16 +162,12 @@ func Run() {
 	// Chaining with standalone functions (methods can't add new type params).
 	safeSqrt := func(x float64) Result[float64, string] {
 		if x < 0 {
-			// Type args appear only in return type; Go cannot infer them,
-			// so explicit type arguments are required.
-			return Err[float64, string]("negative sqrt")
+			return Err[float64]("negative sqrt")
 		}
-		// Type args appear only in return type; Go cannot infer them,
-		// so explicit type arguments are required.
 		return Ok[float64, string](x * x) // placeholder for math.Sqrt
 	}
 
-	chainedOk := AndThenResult(MapResult(divide(16, 4), func(v float64) float64 { return v }), safeSqrt)
+	chainedOk := AndThenResult(MapResult(divide(10, 2), func(v float64) float64 { return v }), safeSqrt)
 	fmt.Println("Chained ok:  value=", chainedOk.UnwrapOr(-1), "ok=", chainedOk.IsOk())
 
 	chainedErr := AndThenResult(divide(10, 0), safeSqrt)
@@ -181,23 +184,18 @@ func Exercises() {
 
 	fmt.Println("\n--- Map / Filter / Reduce chained ---")
 	nums := []int{1, 2, 3, 4, 5, 6}
-	result := Reduce(
+	result := ReduceZero(
 		Filter(Map(nums, func(n int) int { return n * 2 }), func(n int) bool { return n > 5 }),
-		0,
 		func(acc, n int) int { return acc + n },
 	)
-	fmt.Println("Map(*2) -> Filter(>5) -> Reduce sum:", result)
+	fmt.Println("Map(*2) -> Filter(>5) -> ReduceZero sum:", result)
 
 	fmt.Println("\n--- Result[T, E] with UnwrapOr ---")
 	divide := func(a, b float64) Result[float64, string] {
 		if b == 0 {
-			// Type args appear only in return type; Go cannot infer them,
-		// so explicit type arguments are required.
-		return Err[float64, string]("division by zero")
-	}
-	// Type args appear only in return type; Go cannot infer them,
-	// so explicit type arguments are required.
-	return Ok[float64, string](a / b)
+			return Err[float64]("division by zero")
+		}
+		return Ok[float64, string](a / b)
 	}
 	fmt.Println("divide(9,3) unwrapOr:", divide(9, 3).UnwrapOr(-1))
 	fmt.Println("divide(9,0) unwrapOr:", divide(9, 0).UnwrapOr(-1))
