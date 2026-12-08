@@ -1,7 +1,7 @@
 // Phase 4: Generic Type Aliases (Go 1.24+)
 // Aliases forward type parameters without creating a distinct new type.
 
-package phase4_aliases
+package phase4
 
 import "fmt"
 
@@ -9,20 +9,21 @@ import "fmt"
 // Generic type alias: type Name[T ...] = underlying
 // ---------------------------------------------------------------------------
 
-// Alias for a built-in generic composite type.
-// Set[T] is identical to map[T]struct{} — same type identity, no conversion needed.
+// Set is an alias for a built-in generic composite type.
+// It is identical to map[T]struct{} — same type identity, no conversion needed.
 type Set[T comparable] = map[T]struct{}
 
-// Alias for an existing generic struct (great for refactoring across packages).
+// Cache is an existing generic struct.
+// It is useful for refactoring across packages.
 type Cache[K comparable, V any] struct {
 	Items map[K]V
 }
 type Store[K comparable, V any] = Cache[K, V]
 
-// Partial instantiation / narrowing: fix the key type to string.
+// StringMap fixes the key type to string, leaving only the value type parameterized.
 type StringMap[V any] = map[string]V
 
-// Narrow the constraint: only ordered types.
+// OrderedSet narrows the constraint to only ordered types.
 type OrderedSet[T ~int | ~string] = Set[T]
 
 // ---------------------------------------------------------------------------
@@ -60,7 +61,7 @@ func Run() {
 
 	fmt.Println("\n--- Alias vs. Definition (type identity) ---")
 	// An alias IS the underlying type:
-	var m map[int]struct{} = ints // OK: same identity, no conversion
+	var m = ints // OK: same identity, no conversion
 	_ = m
 
 	fmt.Println("(See comments in source for rules: must be instantiated on use,")
@@ -85,7 +86,7 @@ func Exercises() {
 
 	// Because IntMap is an alias, it can be assigned directly to map[int]string
 	// with no conversion — they are the same type.
-	var m map[int]string = im
+	var m = im
 	fmt.Println("Direct assignment to map[int]string OK:", m[1])
 }
 

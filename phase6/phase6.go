@@ -1,7 +1,7 @@
 // Phase 6: Functional Helpers & Result[T, E]
 // Map / Filter / Reduce on slices, plus a Result[T, E] value-or-error wrapper.
 
-package phase6_functional_result
+package phase6
 
 import "fmt"
 
@@ -90,14 +90,20 @@ func (r Result[T, E]) UnwrapOr(def T) T {
 // MapResult applies f to the value inside a Result, preserving the error.
 func MapResult[T, U, E any](r Result[T, E], f func(T) U) Result[U, E] {
 	if !r.ok {
+		// E and U appear only in return type; Go cannot infer them,
+		// so explicit type arguments are required.
 		return Err[U, E](r.err)
 	}
+	// E and U appear only in return type; Go cannot infer them,
+	// so explicit type arguments are required.
 	return Ok[U, E](f(r.value))
 }
 
 // AndThenResult chains a fallible operation on top of a Result.
 func AndThenResult[T, U, E any](r Result[T, E], f func(T) Result[U, E]) Result[U, E] {
 	if !r.ok {
+		// E and U appear only in return type; Go cannot infer them,
+		// so explicit type arguments are required.
 		return Err[U, E](r.err)
 	}
 	return f(r.value)
@@ -131,9 +137,13 @@ func Run() {
 
 	divide := func(a, b float64) Result[float64, string] {
 		if b == 0 {
-			return Err[float64, string]("division by zero")
-		}
-		return Ok[float64, string](a / b)
+			// Type args appear only in return type; Go cannot infer them,
+		// so explicit type arguments are required.
+		return Err[float64, string]("division by zero")
+	}
+	// Type args appear only in return type; Go cannot infer them,
+	// so explicit type arguments are required.
+	return Ok[float64, string](a / b)
 	}
 
 	r1 := divide(10, 2)
@@ -145,8 +155,12 @@ func Run() {
 	// Chaining with standalone functions (methods can't add new type params).
 	safeSqrt := func(x float64) Result[float64, string] {
 		if x < 0 {
+			// Type args appear only in return type; Go cannot infer them,
+			// so explicit type arguments are required.
 			return Err[float64, string]("negative sqrt")
 		}
+		// Type args appear only in return type; Go cannot infer them,
+		// so explicit type arguments are required.
 		return Ok[float64, string](x * x) // placeholder for math.Sqrt
 	}
 
@@ -177,9 +191,13 @@ func Exercises() {
 	fmt.Println("\n--- Result[T, E] with UnwrapOr ---")
 	divide := func(a, b float64) Result[float64, string] {
 		if b == 0 {
-			return Err[float64, string]("division by zero")
-		}
-		return Ok[float64, string](a / b)
+			// Type args appear only in return type; Go cannot infer them,
+		// so explicit type arguments are required.
+		return Err[float64, string]("division by zero")
+	}
+	// Type args appear only in return type; Go cannot infer them,
+	// so explicit type arguments are required.
+	return Ok[float64, string](a / b)
 	}
 	fmt.Println("divide(9,3) unwrapOr:", divide(9, 3).UnwrapOr(-1))
 	fmt.Println("divide(9,0) unwrapOr:", divide(9, 0).UnwrapOr(-1))

@@ -1,7 +1,7 @@
 // Phase 7: Generic Concurrency Helpers
 // Merge (fan-in) and FanOut (round-robin distribution) for channels of any type.
 
-package phase7_concurrency
+package phase7
 
 import (
 	"fmt"
@@ -53,7 +53,7 @@ type Worker[T any] struct {
 func FanOut[T any](input chan T, workerCount int, process func(int, T)) []*Worker[T] {
 	workers := make([]*Worker[T], workerCount)
 
-	for i := 0; i < workerCount; i++ {
+	for i := range workerCount {
 		w := &Worker[T]{
 			ID:    i,
 			Input: make(chan T),

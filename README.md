@@ -8,13 +8,13 @@ A hands-on, runnable Go module covering every aspect of Go generics, organized a
 go-learn-generics/
 ├── go.mod                              # go 1.27
 ├── main.go                             # Entry point: runs every phase
-├── phase1_core/                        # Phase 1: Core Mechanics & Syntax
-├── phase2_constraints/                 # Phase 2: Type Sets & Custom Constraints
-├── phase3_patterns/                    # Phase 3: Standard Library & Idiomatic Patterns
-├── phase4_aliases/                     # Phase 4: Generic Type Aliases (Go 1.24+)
-├── phase5_edgecases/                   # Phase 5: Edge Cases, Limitations & Best Practices
-├── phase6_functional_result/           # Phase 6: Functional Helpers & Result[T, E]
-└── phase7_concurrency/                 # Phase 7: Generic Concurrency Helpers
+├── phase1/                        # Phase 1: Core Mechanics & Syntax
+├── phase2/                        # Phase 2: Type Sets & Custom Constraints
+├── phase3/                        # Phase 3: Standard Library & Idiomatic Patterns
+├── phase4/                        # Phase 4: Generic Type Aliases (Go 1.24+)
+├── phase5/                        # Phase 5: Edge Cases, Limitations & Best Practices
+├── phase6/                        # Phase 6: Functional Helpers & Result[T, E]
+└── phase7/                        # Phase 7: Generic Concurrency Helpers
 ```
 
 ## What Each Phase Covers

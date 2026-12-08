@@ -1,7 +1,7 @@
 // Phase 1: Core Mechanics & Syntax
 // Type parameters, instantiation, type inference, any vs comparable.
 
-package phase1_core
+package phase1
 
 import "fmt"
 
@@ -24,12 +24,12 @@ func Add[T int | float64](a, b T) T {
 // Generic structs
 // ---------------------------------------------------------------------------
 
-// Box[T any] holds a value of any caller-defined type, safely, without casting.
+// Box holds a value of any caller-defined type, safely, without casting.
 type Box[T any] struct {
 	Value T
 }
 
-// Pair[K, V any] is a generic key/value container.
+// Pair is a generic key/value container.
 type Pair[K, V any] struct {
 	Key   K
 	Value V
@@ -53,8 +53,9 @@ func Run() {
 	fmt.Println("Add(1.5, 2.5) =", Add(1.5, 2.5))   // T inferred as float64
 	// fmt.Println(Add(10, 2.5))                    // compile error: mixed types
 
-	// Explicit type arguments (useful when inference can't figure it out).
-	fmt.Println("Add[int](100, 200) =", Add[int](100, 200))
+	// Explicit type arguments can be used when inference can't figure it out,
+	// though here they're unnecessary since Go infers T=int from the arguments.
+	fmt.Println("Add(100, 200) =", Add(100, 200))
 
 	fmt.Println("\n--- Generic structs ---")
 	intBox := Box[int]{Value: 42}

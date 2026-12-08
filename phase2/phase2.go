@@ -1,7 +1,7 @@
 // Phase 2: Type Sets & Custom Constraints
 // Union (|), underlying (~), ordering, and hybrid constraints.
 
-package phase2_constraints
+package phase2
 
 import "fmt"
 
@@ -41,8 +41,6 @@ type MyInt int
 // Ordering: <, <=, >, >= via a custom Ordered constraint
 // ---------------------------------------------------------------------------
 
-// (In real code you can use golang.org/x/exp/cmp's cmp.Ordered.
-//  Here we define one locally so the example has zero dependencies.)
 type Ordered interface {
 	~int | ~int8 | ~int16 | ~int32 | ~int64 |
 		~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 |

@@ -1,7 +1,7 @@
 // Phase 5: Edge Cases, Limitations & Best Practices
 // Zero values, pointer constraint gotcha, interface vs generic, what cannot be expressed.
 
-package phase5_edgecases
+package phase5
 
 import "fmt"
 
@@ -32,19 +32,21 @@ func FindIndex[T comparable](slice []T, target T) int {
 // Interface vs Generic
 // ---------------------------------------------------------------------------
 
-// Interface: polymorphic behavior. Use when you only need to call methods.
+// Reader is polymorphic: use when you only need to call methods.
 type Reader interface {
 	Read(p []byte) (int, error)
 }
 
 func ReadAll(r Reader, n int) []byte {
 	buf := make([]byte, n)
-	r.Read(buf)
+	if _, err := r.Read(buf); err != nil {
+		return nil
+	}
 	return buf
 }
 
-// Generic: type-safe data structures & algorithms. Use when you need to
-// store, compare, or manipulate the concrete type itself.
+// MapSlice applies f to every element of ts, returning a new slice of results.
+// It is type-safe: no type assertions or interface{} are needed.
 func MapSlice[T, U any](ts []T, f func(T) U) []U {
 	result := make([]U, len(ts))
 	for i, t := range ts {
@@ -65,19 +67,19 @@ type User struct {
 	NameValue string
 }
 
-// Only *User implements Named (pointer receiver). A bare User does not.
+// Name returns the user's name.
 func (u *User) Name() string {
 	return u.NameValue
 }
 
-// Generic function requiring the Named constraint.
+// PrintNamed prints the name of v if it implements Named.
 // Calling PrintNamed(&u) works because *User satisfies Named.
 // Calling PrintNamed(u) would NOT compile because User does not satisfy Named.
 func PrintNamed[T Named](v T) {
 	fmt.Println("Named:", v.Name())
 }
 
-// Workaround when you need the pointer explicitly:
+// PrintUserName prints the user's name. Use this when you need *User explicitly.
 func PrintUserName(u *User) {
 	fmt.Println("User:", u.Name())
 }

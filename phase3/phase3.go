@@ -1,7 +1,7 @@
 // Phase 3: Standard Library & Idiomatic Patterns
 // slices / maps packages, generic data structures, thread-safe cache.
 
-package phase3_patterns
+package phase3
 
 import (
 	"fmt"
