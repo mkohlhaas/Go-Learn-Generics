@@ -127,26 +127,17 @@ func Run() {
 	}
 
 	fmt.Println("\n--- FanOut (round-robin distribution) ---")
-	input := make(chan int, 10)
+	input1 := make(chan int, 10)
 	for i := range 10 {
-		input <- i
+		input1 <- i
 	}
-	close(input)
+	close(input1)
 
-	workers := FanOut(input, 3, func(id int, v int) {
+	workers1 := FanOut(input1, 3, func(id int, v int) {
 		fmt.Printf("worker %d processed %d\n", id, v)
 	})
-	WaitForAll(workers)
+	WaitForAll(workers1)
 	fmt.Println("All workers done.")
-}
-
-// ---------------------------------------------------------------------------
-// Exercises (Phase 7)
-// ---------------------------------------------------------------------------
-
-// Exercises runs hands-on practice for Phase 7 concepts.
-func Exercises() {
-	fmt.Print("\n\033[1;33m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 7 Exercises                                                    │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
 
 	fmt.Println("\n--- Merge with three channels ---")
 	chA := make(chan int, 1)
@@ -166,14 +157,14 @@ func Exercises() {
 	fmt.Println("Merged", count, "values")
 
 	fmt.Println("\n--- FanOut with string processing ---")
-	input := make(chan string, 1)
-	workers := FanOut(input, 2, func(id int, v string) {
+	input2 := make(chan string, 1)
+	workers2 := FanOut(input2, 2, func(id int, v string) {
 		fmt.Printf("worker %d handled %q\n", id, v)
 	})
 	for _, s := range []string{"a", "b", "c", "d", "e"} {
-		input <- s
+		input2 <- s
 	}
-	close(input)
-	WaitForAll(workers)
+	close(input2)
+	WaitForAll(workers2)
 	fmt.Println("All workers done.")
 }

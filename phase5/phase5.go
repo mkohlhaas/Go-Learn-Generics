@@ -91,6 +91,35 @@ func PrintUserName(u *User) {
 }
 
 // ---------------------------------------------------------------------------
+// More Examples
+// ---------------------------------------------------------------------------
+
+// FirstOrZero returns the first element of a slice, or the zero value of T
+// if the slice is empty. Uses the idiomatic zero-value pattern (var zero T)
+// for unconstrained type parameters.
+func FirstOrZero[T any](slice []T) T {
+	var zero T
+	if len(slice) == 0 {
+		return zero
+	}
+	return slice[0]
+}
+
+// PrintAll prints every element of any slice. A generic function is the
+// natural choice here because we only need to print values — an interface
+// would add indirection without benefit.
+func PrintAll[T any](items []T) {
+	for _, v := range items {
+		fmt.Println(v)
+	}
+}
+
+// readerFunc adapts a plain function into the Reader interface (for demo only).
+type readerFunc func([]byte) (int, error)
+
+func (f readerFunc) Read(p []byte) (int, error) { return f(p) }
+
+// ---------------------------------------------------------------------------
 // What Go generics CANNOT express (limitations)
 // ---------------------------------------------------------------------------
 
@@ -143,35 +172,6 @@ func Run() {
 	// PrintNamed(u) // compile error: User does not satisfy Named
 
 	fmt.Println("\n--- Limitations (see comments above) ---")
-}
-
-// ---------------------------------------------------------------------------
-// Exercises (Phase 5)
-// ---------------------------------------------------------------------------
-
-// FirstOrZero returns the first element of a slice, or the zero value of T
-// if the slice is empty. Uses the idiomatic zero-value pattern (var zero T)
-// for unconstrained type parameters.
-func FirstOrZero[T any](slice []T) T {
-	var zero T
-	if len(slice) == 0 {
-		return zero
-	}
-	return slice[0]
-}
-
-// PrintAll prints every element of any slice. A generic function is the
-// natural choice here because we only need to print values — an interface
-// would add indirection without benefit.
-func PrintAll[T any](items []T) {
-	for _, v := range items {
-		fmt.Println(v)
-	}
-}
-
-// Exercises runs hands-on practice for Phase 5 concepts.
-func Exercises() {
-	fmt.Print("\n\033[1;33m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 5 Exercises                                                    │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
 
 	fmt.Println("\n--- FirstOrZero (zero value pattern) ---")
 	fmt.Println("FirstOrZero([]int{5, 6}):", FirstOrZero([]int{5, 6}))
@@ -180,8 +180,3 @@ func Exercises() {
 	fmt.Println("\n--- PrintAll (generic vs interface) ---")
 	PrintAll([]string{"a", "b", "c"})
 }
-
-// readerFunc adapts a plain function into the Reader interface (for demo only).
-type readerFunc func([]byte) (int, error)
-
-func (f readerFunc) Read(p []byte) (int, error) { return f(p) }

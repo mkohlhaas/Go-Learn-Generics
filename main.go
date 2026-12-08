@@ -12,17 +12,10 @@ import (
 
 func main() {
 	phase1.Run()
-	phase1.Exercises()
 	phase2.Run()
-	phase2.Exercises()
 	phase3.Run()
-	phase3.Exercises()
 	phase4.Run()
-	phase4.Exercises()
 	phase5.Run()
-	phase5.Exercises()
 	phase6.Run()
-	phase6.Exercises()
 	phase7.Run()
-	phase7.Exercises()
 }

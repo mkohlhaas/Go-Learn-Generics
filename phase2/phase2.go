@@ -34,8 +34,10 @@ func PrintText[T Text](t T) {
 	fmt.Println(t)
 }
 
-type UserID string
-type MyInt int
+type (
+	UserID string
+	MyInt  int
+)
 
 // ---------------------------------------------------------------------------
 // Ordering: <, <=, >, >= via a custom Ordered constraint
@@ -75,32 +77,7 @@ func PrintNumberStringer[T NumberStringer](n T) {
 }
 
 // ---------------------------------------------------------------------------
-// Demo
-// ---------------------------------------------------------------------------
-
-func Run() {
-	fmt.Print("\n\033[1;36m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 2: Custom Constraints                                          │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
-
-	fmt.Println("\n--- Union constraints (|) ---")
-	fmt.Println("AddNumbers(10, 20) =", AddNumbers(10, 20))              // int
-	fmt.Println("AddNumbers(1.5, 2.5) =", AddNumbers(1.5, 2.5))        // float64
-	fmt.Println("AddNumbers(MyInt(5), MyInt(7)) =", AddNumbers(MyInt(5), MyInt(7))) // custom type, ~int
-
-	fmt.Println("\n--- Underlying types (~) ---")
-	PrintText("plain string")
-	PrintText(UserID("user-123")) // custom type, underlying is string
-
-	fmt.Println("\n--- Ordering (<, >) ---")
-	fmt.Println("Min(3, 7) =", Min(3, 7))
-	fmt.Println("Min(\"a\", \"z\") =", Min("a", "z"))
-
-	fmt.Println("\n--- Hybrid (type set + method) ---")
-	li := LabeledInt(42)
-	PrintNumberStringer(li)
-}
-
-// ---------------------------------------------------------------------------
-// Exercises (Phase 2)
+// More Examples
 // ---------------------------------------------------------------------------
 
 // Max returns the larger of two ordered values using the local Ordered constraint.
@@ -122,9 +99,25 @@ func Negate[T Signed](v T) T {
 	return -v
 }
 
-// Exercises runs hands-on practice for Phase 2 concepts.
-func Exercises() {
-	fmt.Print("\n\033[1;33m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 2 Exercises                                                    │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
+func Run() {
+	fmt.Print("\n\033[1;36m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 2: Custom Constraints                                          │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
+
+	fmt.Println("\n--- Union constraints (|) ---")
+	fmt.Println("AddNumbers(10, 20) =", AddNumbers(10, 20))                         // int
+	fmt.Println("AddNumbers(1.5, 2.5) =", AddNumbers(1.5, 2.5))                     // float64
+	fmt.Println("AddNumbers(MyInt(5), MyInt(7)) =", AddNumbers(MyInt(5), MyInt(7))) // custom type, ~int
+
+	fmt.Println("\n--- Underlying types (~) ---")
+	PrintText("plain string")
+	PrintText(UserID("user-123")) // custom type, underlying is string
+
+	fmt.Println("\n--- Ordering (<, >) ---")
+	fmt.Println("Min(3, 7) =", Min(3, 7))
+	fmt.Println("Min(\"a\", \"z\") =", Min("a", "z"))
+
+	fmt.Println("\n--- Hybrid (type set + method) ---")
+	li := LabeledInt(42)
+	PrintNumberStringer(li)
 
 	fmt.Println("\n--- Max (ordering constraint) ---")
 	fmt.Println("Max(3, 7) =", Max(3, 7))
@@ -132,9 +125,7 @@ func Exercises() {
 
 	fmt.Println("\n--- Negate (signed-only constraint) ---")
 	fmt.Println("Negate(MyInt(5)) =", Negate(MyInt(5)))
-	// Negate(uint(5)) would not compile: unsigned types are not in Signed.
 
-	fmt.Println("\n--- Hybrid (~int + String()) ---")
-	li := LabeledInt(99)
-	PrintNumberStringer(li)
+	// ⚠️ compile error: unsigned types are not in Signed
+	// Negate(uint(5))
 }

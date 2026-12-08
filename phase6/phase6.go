@@ -88,13 +88,28 @@ func (r Result[T, E]) UnwrapOr(def T) T {
 }
 
 // ---------------------------------------------------------------------------
-// NOTE: Go does NOT allow methods to introduce their own type parameters,
-//       even on generic structs. So this is INVALID:
-//
-//   func (r Result[T, E]) Map[U any](f func(T) U) Result[U, E]  // ⚠️ COMPILE ERROR: U not allowed
-//
-// Type parameters must live on the function/type itself, not the method.
-// Instead, use standalone generic functions:
+// Methods (Go 1.27+ allows methods to introduce their own
+// type parameters).
+// ---------------------------------------------------------------------------
+
+// Map applies f to the value inside a Result, preserving the error.
+func (r Result[T, E]) Map[U any](f func(T) U) Result[U, E] {
+	if !r.ok {
+		return Err[U](r.err)
+	}
+	return Ok[U, E](f(r.value))
+}
+
+// AndThen chains a fallible operation on top of a Result.
+func (r Result[T, E]) AndThen[U any](f func(T) Result[U, E]) Result[U, E] {
+	if !r.ok {
+		return Err[U](r.err)
+	}
+	return f(r.value)
+}
+
+// Before Go 1.27, type parameters had to live on the function/type itself,
+// not the method, so a standalone generic function was required instead.
 
 // MapResult applies f to the value inside a Result, preserving the error.
 func MapResult[T, U, E any](r Result[T, E], f func(T) U) Result[U, E] {
@@ -111,10 +126,6 @@ func AndThenResult[T, U, E any](r Result[T, E], f func(T) Result[U, E]) Result[U
 	}
 	return f(r.value)
 }
-
-// ---------------------------------------------------------------------------
-// Demo
-// ---------------------------------------------------------------------------
 
 func Run() {
 	fmt.Print("\n\033[1;36m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 6: Functional Helpers & Result[T, E]                           │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
@@ -144,8 +155,6 @@ func Run() {
 	})
 	fmt.Println("ReduceZero concat:", concatZero)
 
-	fmt.Println("\n--- Result[T, E] ---")
-
 	divide := func(a, b float64) Result[float64, string] {
 		if b == 0 {
 			return Err[float64]("division by zero")
@@ -153,37 +162,7 @@ func Run() {
 		return Ok[float64, string](a / b)
 	}
 
-	r1 := divide(10, 2)
-	fmt.Println("divide(10,2): ok=", r1.IsOk(), "value=", r1.UnwrapOr(-1))
-
-	r2 := divide(10, 0)
-	fmt.Println("divide(10,0): ok=", r2.IsOk(), "err=", r2.IsErr(), "default=", r2.UnwrapOr(-1))
-
-	// Chaining with standalone functions (methods can't add new type params).
-	safeSqrt := func(x float64) Result[float64, string] {
-		if x < 0 {
-			return Err[float64]("negative sqrt")
-		}
-		return Ok[float64, string](x * x) // placeholder for math.Sqrt
-	}
-
-	chainedOk := AndThenResult(MapResult(divide(10, 2), func(v float64) float64 { return v }), safeSqrt)
-	fmt.Println("Chained ok:  value=", chainedOk.UnwrapOr(-1), "ok=", chainedOk.IsOk())
-
-	chainedErr := AndThenResult(divide(10, 0), safeSqrt)
-	fmt.Println("Chained err: value=", chainedErr.UnwrapOr(-1), "ok=", chainedErr.IsOk())
-}
-
-// ---------------------------------------------------------------------------
-// Exercises (Phase 6)
-// ---------------------------------------------------------------------------
-
-// Exercises runs hands-on practice for Phase 6 concepts.
-func Exercises() {
-	fmt.Print("\n\033[1;33m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 6 Exercises                                                    │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
-
 	fmt.Println("\n--- Map / Filter / Reduce chained ---")
-	nums := []int{1, 2, 3, 4, 5, 6}
 	result := ReduceZero(
 		Filter(Map(nums, func(n int) int { return n * 2 }), func(n int) bool { return n > 5 }),
 		func(acc, n int) int { return acc + n },
@@ -191,12 +170,29 @@ func Exercises() {
 	fmt.Println("Map(*2) -> Filter(>5) -> ReduceZero sum:", result)
 
 	fmt.Println("\n--- Result[T, E] with UnwrapOr ---")
-	divide := func(a, b float64) Result[float64, string] {
-		if b == 0 {
-			return Err[float64]("division by zero")
-		}
-		return Ok[float64, string](a / b)
-	}
 	fmt.Println("divide(9,3) unwrapOr:", divide(9, 3).UnwrapOr(-1))
 	fmt.Println("divide(9,0) unwrapOr:", divide(9, 0).UnwrapOr(-1))
+
+	r1 := divide(10, 2)
+	fmt.Println("divide(10,2): ok=", r1.IsOk(), "value=", r1.UnwrapOr(-1))
+
+	r2 := divide(10, 0)
+	fmt.Println("divide(10,0): ok=", r2.IsOk(), "err=", r2.IsErr(), "default=", r2.UnwrapOr(-1))
+
+	// Chaining with methods (Go 1.27+).
+	safeSqrt := func(x float64) Result[float64, string] {
+		if x < 0 {
+			return Err[float64]("negative sqrt")
+		}
+		return Ok[float64, string](x * x) // placeholder for math.Sqrt
+	}
+	chainedOk := divide(10, 2).Map(func(v float64) float64 { return v * 2 }).AndThen(safeSqrt)
+	fmt.Println("Chained ok (methods): value=", chainedOk.UnwrapOr(-1), "ok=", chainedOk.IsOk())
+
+	chainedStandalone := AndThenResult(MapResult(divide(10, 2), func(v float64) float64 { return v * 2 }), safeSqrt)
+	fmt.Println("MapResult+AndThenResult (standalone): value=", chainedStandalone.UnwrapOr(-1), "ok=", chainedStandalone.IsOk())
+
+	// Chaining with standalone functions (still valid).
+	mapped := MapResult(divide(10, 2), func(v float64) float64 { return v * 2 })
+	fmt.Println("MapResult (standalone): value=", mapped.UnwrapOr(-1), "ok=", mapped.IsOk())
 }

@@ -27,8 +27,16 @@ type StringMap[V any] = map[string]V
 type OrderedSet[T ~int | ~string] = Set[T]
 
 // ---------------------------------------------------------------------------
-// Demo
+// More Examples
 // ---------------------------------------------------------------------------
+
+// IntMap fixes the key type to int, leaving only the value type parameterized.
+// It is identical to map[int]V — same type identity, no conversion needed.
+type IntMap[V any] = map[int]V
+
+func printSet[K comparable](s map[K]struct{}) {
+	fmt.Println("printSet keys:", len(s))
+}
 
 func Run() {
 	fmt.Print("\n\033[1;36m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 4: Generic Type Aliases (Go 1.24+)                             │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
@@ -61,24 +69,11 @@ func Run() {
 
 	fmt.Println("\n--- Alias vs. Definition (type identity) ---")
 	// An alias IS the underlying type:
-	var m = ints // OK: same identity, no conversion
+	m := ints // OK: same identity, no conversion
 	_ = m
 
 	fmt.Println("(See comments in source for rules: must be instantiated on use,")
 	fmt.Println("constraint compatibility, no new methods on aliases.)")
-}
-
-// ---------------------------------------------------------------------------
-// Exercises (Phase 4)
-// ---------------------------------------------------------------------------
-
-// IntMap fixes the key type to int, leaving only the value type parameterized.
-// It is identical to map[int]V — same type identity, no conversion needed.
-type IntMap[V any] = map[int]V
-
-// Exercises runs hands-on practice for Phase 4 concepts.
-func Exercises() {
-	fmt.Print("\n\033[1;33m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 4 Exercises                                                    │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
 
 	fmt.Println("\n--- IntMap[V any] = map[int]V ---")
 	im := IntMap[string]{1: "one", 2: "two"}
@@ -86,10 +81,6 @@ func Exercises() {
 
 	// Because IntMap is an alias, it can be assigned directly to map[int]string
 	// with no conversion — they are the same type.
-	var m = im
-	fmt.Println("Direct assignment to map[int]string OK:", m[1])
-}
-
-func printSet[K comparable](s map[K]struct{}) {
-	fmt.Println("printSet keys:", len(s))
+	n := im
+	fmt.Println("Direct assignment to map[int]string OK:", n[1])
 }

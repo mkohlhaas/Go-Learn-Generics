@@ -137,8 +137,42 @@ func (c *Cache[K, V]) Set(k K, v V) {
 }
 
 // ---------------------------------------------------------------------------
-// Demo
+// More Examples
 // ---------------------------------------------------------------------------
+
+// Unique removes duplicate values from a slice while preserving first-occurrence order.
+func Unique[T comparable](items []T) []T {
+	seen := make(map[T]struct{}, len(items))
+	result := make([]T, 0, len(items))
+	for _, v := range items {
+		if _, ok := seen[v]; !ok {
+			seen[v] = struct{}{}
+			result = append(result, v)
+		}
+	}
+	return result
+}
+
+// Reverse returns a new slice with elements in reverse order, built with a Stack.
+func Reverse[T any](items []T) []T {
+	stack := NewStack[T]()
+	for _, v := range items {
+		stack.Push(v)
+	}
+	out := make([]T, 0, len(items))
+	for {
+		v, ok := stack.Pop()
+		if !ok {
+			break
+		}
+		out = append(out, v)
+	}
+	return out
+}
+
+// Exercises runs hands-on practice for Phase 3 concepts.
+func Exercises() {
+}
 
 func Run() {
 	fmt.Print("\n\033[1;36m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 3: Patterns & Stdlib                                           │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
@@ -175,45 +209,6 @@ func Run() {
 	fmt.Println("count:", v, ok)
 	v, ok = cache.Get("missing")
 	fmt.Println("missing (zero value):", v, ok)
-}
-
-// ---------------------------------------------------------------------------
-// Exercises (Phase 3)
-// ---------------------------------------------------------------------------
-
-// Unique removes duplicate values from a slice while preserving first-occurrence order.
-func Unique[T comparable](items []T) []T {
-	seen := make(map[T]struct{}, len(items))
-	result := make([]T, 0, len(items))
-	for _, v := range items {
-		if _, ok := seen[v]; !ok {
-			seen[v] = struct{}{}
-			result = append(result, v)
-		}
-	}
-	return result
-}
-
-// Reverse returns a new slice with elements in reverse order, built with a Stack.
-func Reverse[T any](items []T) []T {
-	stack := NewStack[T]()
-	for _, v := range items {
-		stack.Push(v)
-	}
-	out := make([]T, 0, len(items))
-	for {
-		v, ok := stack.Pop()
-		if !ok {
-			break
-		}
-		out = append(out, v)
-	}
-	return out
-}
-
-// Exercises runs hands-on practice for Phase 3 concepts.
-func Exercises() {
-	fmt.Print("\n\033[1;33m┌──────────────────────────────────────────────────────────────────────┐\n│ Phase 3 Exercises                                                    │\n└──────────────────────────────────────────────────────────────────────┘\033[0m\n")
 
 	fmt.Println("\n--- Unique (dedupe using a map-backed Set) ---")
 	dup := []int{1, 2, 2, 3, 1, 4, 3}
