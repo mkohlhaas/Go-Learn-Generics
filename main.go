@@ -8,6 +8,7 @@ import (
 	"go-learn-generics/phase5"
 	"go-learn-generics/phase6"
 	"go-learn-generics/phase7"
+	"go-learn-generics/phase8"
 )
 
 func main() {
@@ -18,4 +19,5 @@ func main() {
 	phase5.Run()
 	phase6.Run()
 	phase7.Run()
+	phase8.Run()
 }

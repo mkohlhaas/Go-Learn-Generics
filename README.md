@@ -62,6 +62,12 @@ go-learn-generics/
 - `FanOut[T](input chan T, workerCount int, process func(int, T))` — round-robin distribution to N workers
 - `WaitForAll[T]` — wait for all workers to finish
 
+### Phase 8 — Generic Methods (Go 1.27)
+- `List[T]` with `Map[U]` method that introduces its own type parameter (chaining transforms)
+- Package-level `Map[T, U]` vs method `Map[U]` — pre-1.27 nested calls vs chained method calls
+- Interface methods cannot declare type parameters (documented limitation)
+- Generalized function type inference: `[]func(int, int) int{ascending, descending}` without `[int]`
+
 ## How to Run
 
 ```bash
